@@ -2,25 +2,32 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip source
-        run: |
-          ls -la
-          for f in *.zip; do unzip -q -o "$f"; done
-          ls -la
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.14' }
-      - name: Build
+        with:
+          gradle-version: "8.14"
+
+      - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon
-        working-directory: Win10Revived
+
       - uses: actions/upload-artifact@v4
         with:
           name: Win10Revived-debug-apk
-          path: Win10Revived/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk

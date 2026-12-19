@@ -6,7 +6,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     defaults:
-      run:
+      run: unzip -q Win10Revived-source.zip
         working-directory: Win10Revived
     steps:
       - uses: actions/checkout@v4
